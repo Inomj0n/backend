@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  DELIVERING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id             String         @id @default(cuid())
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  firstName      String
+  lastName       String?
+  email          String         @unique
+  username       String         @unique
+  passwordHash   String
+  avatar         String?
+  phone          String?
+  address        String?
+  position       String?
+  role           Role           @default(USER)
+  news           News[]
+  reviews        Review[]
+  reservations   Reservation[]
+  orders         Order[]
+  refreshTokens  RefreshToken[]
+  passwordResetCodes PasswordResetCode[]
+}
+
+model RefreshToken {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  tokenHash    String
+  userAgent    String?
+  ipAddress    String?
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetCode {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  expiresAt    DateTime
+  usedAt       DateTime?
+  codeHash     String
+  email        String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([email])
+}
+
+model Category {
+  id            String    @id @default(cuid())
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  nameRu        String
+  nameEn        String
+  nameUz        String
+  slug          String    @unique
+  descriptionRu String?
+  descriptionEn String?
+  descriptionUz String?
+  products      Product[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  nameRu        String
+  nameEn        String
+  nameUz        String
+  slug          String   @unique
+  descriptionRu String
+  descriptionEn String
+  descriptionUz String
+  price         Decimal  @db.Decimal(10, 2)
+  image         String?
+  rating        Float    @default(0)
+  reviewsCount  Int      @default(0)
+  isAvailable   Boolean  @default(true)
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviews       Review[]
+  orderItems    OrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive, isAvailable])
+}
+
+model News {
+  id            String   @id @default(cuid())
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  titleRu       String?
+  titleEn       String?
+  titleUz       String?
+  image         String?
+  descriptionRu String
+  descriptionEn String
+  descriptionUz String
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([authorId])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  rating      Int
+  comment     String?
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([authorId])
+}
+
+model Reservation {
+  id            String            @id @default(cuid())
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  reservedFor   DateTime
+  guestsCount   Int
+  placeLabel    String?
+  notes         String?
+  status        ReservationStatus @default(PENDING)
+  contactName   String?
+  contactPhone  String
+  userId        String?
+  user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([reservedFor, status])
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  status           OrderStatus   @default(PENDING)
+  paymentMethod    PaymentMethod
+  paymentStatus    PaymentStatus @default(PENDING)
+  deliveryAddress  String?
+  latitude         Float?
+  longitude        Float?
+  notes            String?
+  totalPrice       Decimal       @db.Decimal(10, 2)
+  deliveryPrice    Decimal       @default(0) @db.Decimal(10, 2)
+  contactName      String?
+  contactPhone     String?
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+
+  @@index([userId])
+  @@index([status, paymentStatus])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  quantity     Int
+  price        Decimal  @db.Decimal(10, 2)
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}

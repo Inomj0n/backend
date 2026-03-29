@@ -1,0 +1,1 @@
+{"version":3,"file":"locale.js","sourceRoot":"","sources":["../../../src/common/locale.ts"],"names":[],"mappings":";;;AAIA,8BAMC;AAVY,QAAA,OAAO,GAAG,CAAC,IAAI,EAAE,IAAI,EAAE,IAAI,CAAU,CAAC;AAInD,SAAgB,SAAS,CAAC,KAAc;IACtC,IAAI,KAAK,KAAK,IAAI,IAAI,KAAK,KAAK,IAAI,EAAE,CAAC;QACrC,OAAO,KAAK,CAAC;IACf,CAAC;IAED,OAAO,IAAI,CAAC;AACd,CAAC"}
